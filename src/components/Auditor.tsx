@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { SAMPLE_LISTING } from "@/lib/sample";
 
 interface PhotoNote {
   photo_number: number;
@@ -89,6 +90,26 @@ export function Auditor() {
 
   function removePhoto(i: number) {
     setPhotos((p) => p.filter((_, idx) => idx !== i));
+  }
+
+  async function loadSample() {
+    setError(null);
+    try {
+      const urls = await Promise.all(
+        SAMPLE_LISTING.photos.map(async (p) => {
+          const blob = await (await fetch(p)).blob();
+          const file = new File([blob], p.split("/").pop() || "photo.jpg", {
+            type: blob.type || "image/jpeg",
+          });
+          return resizeToDataUrl(file);
+        }),
+      );
+      setPhotos(urls);
+      setTitle(SAMPLE_LISTING.title);
+      setDescription(SAMPLE_LISTING.description);
+    } catch {
+      setError("Could not load the sample. Try uploading your own photos.");
+    }
   }
 
   async function run() {
@@ -306,6 +327,16 @@ export function Auditor() {
               </div>
             ))}
           </div>
+        )}
+
+        {photos.length === 0 && (
+          <button
+            type="button"
+            onClick={() => void loadSample()}
+            className="mt-3 w-full rounded-xl border border-slate-700 bg-slate-900/60 px-4 py-2.5 text-sm font-medium text-indigo-300 transition hover:border-indigo-400 hover:text-white"
+          >
+            Or try it instantly with a sample listing
+          </button>
         )}
       </div>
 
