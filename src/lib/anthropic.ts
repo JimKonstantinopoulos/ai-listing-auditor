@@ -12,6 +12,11 @@ function client(): Anthropic {
   return anthropic;
 }
 
+/** Verify the key and model id are live. The models endpoint bills no tokens. */
+export async function checkAnthropic(): Promise<void> {
+  await client().models.retrieve(MODEL);
+}
+
 export interface PhotoNote {
   photo_number: number; // 1-based, matches upload order
   is_weak: boolean;
